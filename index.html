@@ -173,7 +173,7 @@ $('getLocation').addEventListener('click',()=>{
 $('saveAddress').addEventListener('click',async()=>{
   const house=$('addrHouse').value.trim(), locality=$('addrLocality').value.trim(), district=$('addrDistrict').value.trim(), pin=$('addrPin').value.trim();
   if(!house||!locality||!district){$('addressMessage').textContent='ఇంటి వీధి, ప్రాంతం, జిల్లా తప్పనిసరిగా నమోదు చేయండి.';return;}
-  if(pin&&!/^\\d{6}$/.test(pin)){$('addressMessage').textContent='సరైన 6 అంకెల PIN కోడ్ నమోదు చేయండి.';return;}
+  if(pin&&!/^\d{6}$/.test(pin)){$('addressMessage').textContent='సరైన 6 అంకెల PIN కోడ్ నమోదు చేయండి.';return;}
   $('saveAddress').disabled=true;$('addressMessage').textContent='చిరునామా సేవ్ చేస్తున్నాము...';
   const {error}=await supabase.from('patient_addresses').insert({
     label:'Home',house_street:house,locality_village:locality,district,state:'Telangana',
