@@ -29,9 +29,9 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf2f5;color:var(
 <div id="loginMsg" class="status" role="status">OTP SMS సేవ Supabase Authలో ప్రారంభించి ఉండాలి.</div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel"><h1>అడ్మిన్ డ్యాష్‌బోర్డ్</h1><p class="muted">సర్టిఫికెట్లు మరియు సేవాదారుల అర్హతలను అధికారిక రిజిస్టర్‌తో మానవ సమీక్ష ద్వారా మాత్రమే నిర్ధారించండి. AI స్క్రీనింగ్ తుది ఆమోదం కాదు.</p><div class="tabs"><button data-tab="providers" aria-pressed="true">సేవాదారుల సమీక్ష</button><button data-tab="bookings" aria-pressed="false">బుకింగ్‌లు</button></div><div id="msg" class="status">డేటా లోడ్ అవుతోంది…</div></div>
+<div class="panel"><h1>అడ్మిన్ డ్యాష్‌బోర్డ్</h1><p class="muted">సర్టిఫికెట్లు మరియు సేవాదారుల అర్హతలను అధికారిక రిజిస్టర్‌తో మానవ సమీక్ష ద్వారా మాత్రమే నిర్ధారించండి. AI స్క్రీనింగ్ తుది ఆమోదం కాదు.</p><div class="tabs"><button data-tab="providers" aria-pressed="true">సేవాదారుల సమీక్ష</button><button data-tab="bookings" aria-pressed="false">బుకింగ్‌లు</button><button data-tab="audit" aria-pressed="false">చర్యల రికార్డు</button></div><div id="msg" class="status">డేటా లోడ్ అవుతోంది…</div></div>
 <div id="providersPane" class="panel"><h2>పెండింగ్ సేవాదారులు</h2><div id="providersList"></div></div>
-<div id="bookingsPane" class="panel hidden"><h2>బుకింగ్ నిర్వహణ</h2><div id="bookingsList"></div></div>
+<div id="bookingsPane" class="panel hidden"><h2>బుకింగ్ నిర్వహణ</h2><div id="bookingsList"></div></div><div id="auditPane" class="panel hidden"><h2>బుకింగ్ మార్పుల రికార్డు</h2><div id="auditList"></div></div>
 </section>
 </main>
 <script type="module">
@@ -47,12 +47,12 @@ async function showDashboard(){
  if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');return}
  const {data:roles,error}=await db.from('user_roles').select('role').eq('user_id',user.id);
  if(error||!roles?.some(r=>r.role==='admin')){await db.auth.signOut();$('loginMsg').textContent='ఈ ఖాతాకు అడ్మిన్ అనుమతి లేదు. సిస్టమ్ నిర్వాహకుడిని సంప్రదించండి.';return}
- $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await loadProviders();await loadBookings();
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await loadProviders();await loadBookings();await loadAudit();
 }
 $('send').onclick=async()=>{const digits=$('phone').value.replace(/\D/g,'');if(digits.length!==10||!$('name').value.trim()){$('loginMsg').textContent='పేరు మరియు సరైన 10 అంకెల నంబర్ ఇవ్వండి.';return}currentPhone='+91'+digits;$('send').disabled=true;const {error}=await db.auth.signInWithOtp({phone:currentPhone,options:{data:{full_name:$('name').value.trim()}}});$('send').disabled=false;$('loginMsg').textContent=error?'OTP పంపలేకపోయాము. Auth SMS సెట్టింగ్స్ తనిఖీ చేయండి.':'OTP పంపించాం. SMSలో వచ్చిన కోడ్ నమోదు చేయండి.';if(!error)$('otpBox').classList.remove('hidden')};
 $('verify').onclick=async()=>{const token=$('otp').value.trim();if(!/^\d{6}$/.test(token)){$('loginMsg').textContent='6 అంకెల OTP ఇవ్వండి.';return}const {error}=await db.auth.verifyOtp({phone:currentPhone,token,type:'sms'});if(error){$('loginMsg').textContent='OTP ధృవీకరణ విఫలమైంది.';return}await showDashboard()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('providersPane').classList.toggle('hidden',b.dataset.tab!=='providers');$('bookingsPane').classList.toggle('hidden',b.dataset.tab!=='bookings')});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('providersPane').classList.toggle('hidden',b.dataset.tab!=='providers');$('bookingsPane').classList.toggle('hidden',b.dataset.tab!=='bookings');$('auditPane').classList.toggle('hidden',b.dataset.tab!=='audit');if(b.dataset.tab==='audit')loadAudit()});
 async function loadProviders(){
  const {data,error}=await db.from('provider_profiles').select('id,provider_code,professional_type,display_name,experience_years,bio,service_area,verification_status,created_at,provider_credentials(id,credential_type,certificate_number,issuing_body,document_path,valid_until,review_status,reviewer_note)').order('created_at',{ascending:false}).limit(100);
  if(error){say('సేవాదారుల వివరాలు లోడ్ కాలేదు. అనుమతులు తనిఖీ చేయండి.');return}
@@ -84,6 +84,13 @@ async function loadBookings(){
  for(const b of data){const card=document.createElement('article');card.className='item';const service=b.service_catalog?.name_te||b.service_catalog?.name_en||'సేవ';card.innerHTML='<h3>'+esc(b.booking_code)+' · '+esc(service)+'</h3><p class="muted">'+esc(new Date(b.requested_at).toLocaleString('te-IN'))+' · '+esc(b.provider_profiles?.display_name||'సేవాదారు కేటాయించలేదు')+'</p>';
  const select=document.createElement('select');['pending','confirmed','provider_assigned','on_the_way','in_progress','completed','cancelled'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;o.selected=s===b.status;select.append(o)});
  const save=document.createElement('button');save.textContent='స్థితి సేవ్ చేయండి';save.onclick=async()=>{save.disabled=true;const {error}=await db.from('bookings').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',b.id);save.disabled=false;say(error?'బుకింగ్ స్థితి మార్చలేకపోయాము.':'బుకింగ్ స్థితి సేవ్ అయింది.');if(!error)await loadBookings()};card.append(select,save);host.append(card)}
+}
+async function loadAudit(){
+ const host=$('auditList');host.textContent='రికార్డులు లోడ్ అవుతున్నాయి…';
+ const {data,error}=await db.from('booking_events').select('id,event_type,description,created_at,bookings(booking_code)').order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='ఆడిట్ రికార్డులు లోడ్ కాలేదు.';return}
+ host.replaceChildren();if(!data?.length){host.textContent='ఇంకా మార్పుల రికార్డులు లేవు.';return}
+ for(const e of data){const item=document.createElement('article');item.className='item';const h=document.createElement('h3');h.textContent=(e.bookings?.booking_code||'Booking')+' · '+e.event_type;const p=document.createElement('p');p.textContent=e.description||'—';const time=document.createElement('p');time.className='muted';time.textContent=new Date(e.created_at).toLocaleString('te-IN');item.append(h,p,time);host.append(item)}
 }
 db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(showDashboard,0)});await showDashboard();
 </script>
