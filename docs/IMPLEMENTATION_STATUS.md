@@ -30,7 +30,8 @@ Updated: 2026-12-26
 - The website is not yet deployed.
 - Booking request code is present but has NOT been end-to-end tested with an authenticated patient; no provider availability confirmation or assignment workflow exists yet.
 - Provider registration and private certificate upload code is present but has NOT been end-to-end tested with a real authenticated provider. Human/admin review screens and approval workflow are not complete.
-- Provider availability database and access policies are in place, but no provider-facing slot calendar or patient slot selection is connected yet.
+- Added a provider-facing availability calendar to the website: providers can add date/time windows, set a 1–20 request limit, view their own slots, and pause/reactivate a slot. The UI is connected to the existing owner-scoped RLS policies; it has not yet been end-to-end tested with a real provider account.
+- Patient-side slot selection and safe atomic capacity reservation are still pending. The current patient booking form remains a request for a preferred date/time and does not reserve a provider slot.
 - Certificate upload is stored privately and protected by owner-folder policies; cross-account access has not yet been penetration-tested.
 - Payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
@@ -39,7 +40,7 @@ Updated: 2026-12-26
 1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
 2. Test sign-in and address save/list using a controlled test account.
 3. Test provider registration and private certificate upload using a controlled test account; then build the human admin review workflow with trusted reviewer authorization.
-4. Build provider availability calendar and patient slot selection, then test booking requests with a controlled authenticated account.
+4. Add patient-side verified-provider slot discovery and implement a concurrency-safe booking-capacity reservation before allowing slot confirmation; test with controlled accounts.
 5. Build trusted admin verification, provider assignment and admin workflows with strict role-based access.
 6. Add Android native project files, compile, test and package the app.
 7. Deploy the website and perform end-to-end privacy/security tests.
