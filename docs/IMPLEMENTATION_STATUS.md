@@ -10,6 +10,7 @@ Updated: 2026-12-26
 - Six initial service categories seeded, including Music Therapy.
 - Auth-user trigger function hardened; booking-event actor lookup index added.
 - Website phone-number +91 OTP interface, patient address form with optional GPS, service list and booking-history UI.
+- Website restores an existing Supabase sign-in session after page reload and includes a logout control; browser-level session behavior still needs end-to-end testing.
 - Provider onboarding UI and private certificate storage foundation (10 MB; PDF/JPEG/PNG/WebP).
 - Provider verification fields and credential review fields protected against user self-approval.
 - Provider availability calendar UI: providers can add date/time windows, set capacity (1–20), view their slots and pause/reactivate them.
