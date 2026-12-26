@@ -4,7 +4,8 @@
 - Admin access is based on the `user_roles` table.
 - The authorization helper lives in the non-exposed `private` schema.
 - Client applications cannot assign, update or delete role records.
-- Admin RLS policies cover provider application review, certificate metadata review, private certificate downloads, and booking operations.
+- Admin RLS policies cover provider application review, certificate metadata review, private certificate downloads, booking operations, and admin-only audit visibility.
+- Booking status changes are automatically written to booking_events by a private-schema trigger; clients cannot directly write audit rows.
 - No admin account is assigned yet. Do not open the admin dashboard until a trusted operator assigns the first admin.
 
 ## Assign the first admin (trusted operator only)
@@ -42,8 +43,8 @@ where user_id = 'REPLACE_WITH_AUTH_USER_UUID'::uuid
 ```
 
 ## Remaining work
-- Build the admin dashboard UI after the first admin identity and review workflow are agreed.
-- Test with controlled accounts: ordinary patient, provider, admin, and a second unrelated user.
+- Browser-test the admin dashboard with controlled accounts: ordinary patient, provider, admin, and a second unrelated user.
+- Verify that booking status updates create audit events and that only participants or admins can read them.
 - Verify that patients cannot read certificates, unverified providers are not listed, and only admins can change verification/review fields or booking operations.
 - Maintain audit logging for every approval, rejection, assignment and booking status change before production use.
 
