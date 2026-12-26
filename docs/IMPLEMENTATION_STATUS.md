@@ -8,7 +8,7 @@ Updated: 2026-12-26
 - Created nine core database tables for user profiles, roles, patients, addresses, service catalog, providers, credentials, bookings and booking events.
 - Enabled Row Level Security on all nine tables and added owner/participant policies.
 - Seeded six initial service categories, including Music Therapy.
-- Hardened the auth-user trigger function and re-ran Supabase security checks; no security warnings were returned.
+- Hardened the auth-user trigger function and re-ran Supabase security checks.
 - Added a supporting index for booking-event actor lookups.
 - Added a phone-number +91 OTP registration/login interface to the website.
 - Added a Flutter phone OTP screen and Supabase Auth integration source.
@@ -21,27 +21,33 @@ Updated: 2026-12-26
 - Added provider profile and credential metadata submission; new submissions remain `under_review` and are not treated as verified.
 - Added database triggers that prevent authenticated users from changing provider verification status, provider IDs or credential review decisions.
 - Added `provider_availability` for date/time slots, duplicate-slot prevention and booking-capacity limits.
-- Added RLS so providers manage only their own slots; patients can see only active future slots belonging to verified providers. Owner and patient SELECT access is combined to avoid duplicate permissive SELECT policies.
+- Added RLS so providers manage only their own slots; patients can see only active future slots belonging to verified providers.
+- Added a nullable `bookings.availability_id` foreign key and an index for slot-based booking lookups.
+- Added the database function `request_booking_for_slot`: it checks the signed-in patient, address ownership, active service, verified provider and future active slot; an advisory transaction lock serializes requests for the same slot before capacity is checked and a booking is inserted.
+- Restricted the booking function to authenticated users; it runs as the caller (SECURITY INVOKER), not with elevated owner privileges.
+- Verified the new column and function exist. No test slots or slot bookings exist yet, so no real reservation was created.
+- Re-ran Supabase checks after the schema change: security, performance and health checks completed; only informational unused-index notices were returned.
 
 ## Important limitations
 - Actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
 - Website OTP, address save/list and Flutter authentication have not been end-to-end tested with a real authenticated user.
 - Flutter source has not yet been compiled; Android native project files and APK are not generated.
 - The website is not yet deployed.
-- Booking request code is present but has NOT been end-to-end tested with an authenticated patient; no provider availability confirmation or assignment workflow exists yet.
+- The existing patient booking form still uses preferred date/time and does not call the new slot-reservation function.
+- Patient-side verified-provider slot discovery and selection UI are not yet connected to the reservation function.
 - Provider registration and private certificate upload code is present but has NOT been end-to-end tested with a real authenticated provider. Human/admin review screens and approval workflow are not complete.
-- Added a provider-facing availability calendar to the website: providers can add date/time windows, set a 1–20 request limit, view their own slots, and pause/reactivate a slot. The UI is connected to the existing owner-scoped RLS policies; it has not yet been end-to-end tested with a real provider account.
-- Patient-side slot selection and safe atomic capacity reservation are still pending. The current patient booking form remains a request for a preferred date/time and does not reserve a provider slot.
+- The provider-facing availability calendar lets providers add date/time windows, set a 1–20 request limit, view their own slots, and pause/reactivate a slot; it has not yet been end-to-end tested with a real provider account.
+- The atomic reservation function has not yet been exercised with authenticated test accounts or concurrent booking tests.
 - Certificate upload is stored privately and protected by owner-folder policies; cross-account access has not yet been penetration-tested.
 - Payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
 
 ## Next steps
-1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
-2. Test sign-in and address save/list using a controlled test account.
-3. Test provider registration and private certificate upload using a controlled test account; then build the human admin review workflow with trusted reviewer authorization.
-4. Add patient-side verified-provider slot discovery and implement a concurrency-safe booking-capacity reservation before allowing slot confirmation; test with controlled accounts.
-5. Build trusted admin verification, provider assignment and admin workflows with strict role-based access.
+1. Build a safe, minimal verified-provider directory that exposes only public professional details and active slots.
+2. Connect patient slot selection to `request_booking_for_slot`; test capacity limits and concurrent requests with controlled test accounts.
+3. Keep paid SMS delivery disabled; test authentication only when a genuinely free and compliant method is available.
+4. Test address save/list, provider onboarding and private certificate upload with controlled accounts.
+5. Build trusted admin verification and provider assignment with strict role-based access.
 6. Add Android native project files, compile, test and package the app.
 7. Deploy the website and perform end-to-end privacy/security tests.
 
