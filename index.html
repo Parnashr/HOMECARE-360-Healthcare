@@ -117,6 +117,19 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
         <div class="auth-actions"><button class="btn" id="submitProvider" type="button">వివరాలు & సర్టిఫికెట్ సమర్పించండి</button></div>
         <div class="auth-message" id="providerMessage" role="status" aria-live="polite"></div>
         <p class="provider-note">గరిష్ఠ ఫైల్ పరిమాణం 10 MB. ఫైల్ ప్రైవేట్ స్టోరేజ్‌లో ఉంటుంది. AI/సిస్టమ్ ప్రాథమిక స్క్రీనింగ్‌కు మాత్రమే; తుది అర్హత ధృవీకరణ అధికారిక రిజిస్టర్ / సంస్థ మరియు మానవ అడ్మిన్ సమీక్షతో జరుగుతుంది.</p>
+        <div class="provider-calendar" id="providerCalendar" hidden>
+          <h4>నా సేవా సమయాలు</h4>
+          <p class="hint">మీకు అందుబాటులో ఉన్న తేదీ, సమయం నమోదు చేయండి. ధృవీకరణ పొందిన సేవాదారుల సమయాలే రోగులకు కనిపిస్తాయి.</p>
+          <label for="slotDate">తేదీ</label><input id="slotDate" type="date">
+          <div class="provider-grid">
+            <div><label for="slotStart">ప్రారంభ సమయం</label><input id="slotStart" type="time"></div>
+            <div><label for="slotEnd">ముగింపు సమయం</label><input id="slotEnd" type="time"></div>
+            <div><label for="slotCapacity">గరిష్ఠ అభ్యర్థనలు</label><input id="slotCapacity" type="number" min="1" max="20" value="1"></div>
+          </div>
+          <div class="auth-actions"><button class="btn" id="addProviderSlot" type="button">సమయం జోడించండి</button></div>
+          <div class="auth-message" id="slotMessage" role="status" aria-live="polite"></div>
+          <div id="providerSlotList" class="booking-history"></div>
+        </div>
       </div>
     </div>
     <p style="font-size:11px;margin-top:12px">మీ వివరాలు సురక్షితంగా నిర్వహించబడతాయి. అత్యవసర వైద్య సహాయం కోసం 112 / 108 సంప్రదించండి.</p>
@@ -183,6 +196,7 @@ $('verifyOtp').addEventListener('click', async () => {
   await loadSavedAddresses();
   await loadServices();
   await loadBookings();
+  await initProviderAvailability();
 });
 let savedLatitude = null, savedLongitude = null;
 async function loadSavedAddresses(){
@@ -238,6 +252,59 @@ async function loadBookings(){
   if(!data?.length){const p=document.createElement('p');p.textContent='ఇంకా బుకింగ్ అభ్యర్థనలు లేవు.';host.append(p);return;}
   data.forEach(b=>{const item=document.createElement('div');item.className='booking-item';const title=document.createElement('strong');title.textContent=(b.service_catalog?.name_te||b.service_catalog?.name_en||'హెల్త్‌కేర్ సేవ')+' · '+b.booking_code;const detail=document.createElement('div');detail.textContent=new Date(b.requested_at).toLocaleString('te-IN')+' · '+({pending:'అభ్యర్థన అందింది',confirmed:'నిర్ధారించబడింది',provider_assigned:'సేవాదారు కేటాయించారు',on_the_way:'వస్తున్నారు',in_progress:'సేవ కొనసాగుతోంది',completed:'పూర్తయింది',cancelled:'రద్దు'}[b.status]||b.status);item.append(title,detail);host.append(item);});
 }
+
+let currentProviderId = null;
+async function initProviderAvailability(){
+  const {data:{user}} = await supabase.auth.getUser();
+  if(!user) return;
+  const {data,error} = await supabase.from('provider_profiles').select('id').eq('user_id',user.id).maybeSingle();
+  if(error || !data?.id) return;
+  currentProviderId = data.id;
+  $('providerCalendar').hidden = false;
+  await loadProviderSlots();
+}
+async function loadProviderSlots(){
+  if(!currentProviderId) return;
+  const host = $('providerSlotList');
+  const {data,error} = await supabase.from('provider_availability')
+    .select('id,available_date,start_time,end_time,max_bookings,is_active')
+    .eq('provider_id',currentProviderId)
+    .order('available_date',{ascending:true})
+    .order('start_time',{ascending:true});
+  host.replaceChildren();
+  if(error){host.textContent='సమయాలను లోడ్ చేయలేకపోయాము.';return;}
+  if(!data?.length){host.textContent='ఇంకా సమయాలు జోడించలేదు.';return;}
+  data.forEach(slot=>{
+    const item=document.createElement('div');item.className='booking-item';
+    const title=document.createElement('strong');
+    title.textContent=slot.available_date+' · '+String(slot.start_time).slice(0,5)+'–'+String(slot.end_time).slice(0,5);
+    const detail=document.createElement('div');
+    detail.textContent='గరిష్ఠ అభ్యర్థనలు: '+slot.max_bookings+' · '+(slot.is_active?'చురుకుగా ఉంది':'నిలిపివేశారు');
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='btn secondary';
+    toggle.textContent=slot.is_active?'ఈ సమయాన్ని నిలిపివేయండి':'మళ్లీ ప్రారంభించండి';
+    toggle.addEventListener('click',async()=>{
+      toggle.disabled=true;
+      const {error:updateError}=await supabase.from('provider_availability').update({is_active:!slot.is_active}).eq('id',slot.id);
+      if(updateError){$('slotMessage').textContent='మార్పు సేవ్ కాలేదు.';toggle.disabled=false;return;}
+      $('slotMessage').textContent='సమయ స్థితి మార్చబడింది.';
+      await loadProviderSlots();
+    });
+    item.append(title,detail,toggle);host.append(item);
+  });
+}
+$('addProviderSlot').addEventListener('click',async()=>{
+  if(!currentProviderId){$('slotMessage').textContent='ముందుగా సేవాదారు వివరాలు సమర్పించండి.';return;}
+  const date=$('slotDate').value,start=$('slotStart').value,end=$('slotEnd').value,capacity=Number($('slotCapacity').value||1);
+  if(!date||!start||!end||end<=start||!Number.isInteger(capacity)||capacity<1||capacity>20){$('slotMessage').textContent='సరైన తేదీ, ప్రారంభ/ముగింపు సమయం, 1–20 అభ్యర్థనల పరిమితి ఇవ్వండి.';return;}
+  if(date<new Date().toLocaleDateString('en-CA')){$('slotMessage').textContent='గత తేదీ ఎంచుకోకండి.';return;}
+  $('addProviderSlot').disabled=true;$('slotMessage').textContent='సమయం సేవ్ చేస్తున్నాము...';
+  const {error}=await supabase.from('provider_availability').insert({provider_id:currentProviderId,available_date:date,start_time:start,end_time:end,max_bookings:capacity,is_active:true});
+  $('addProviderSlot').disabled=false;
+  if(error){$('slotMessage').textContent=error.code==='23505'?'ఈ సమయం ఇప్పటికే ఉంది. వేరే సమయం ఎంచుకోండి.':'సమయం సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.';console.error(error);return;}
+  $('slotMessage').textContent='మీ అందుబాటు సమయం సేవ్ అయింది.';
+  await loadProviderSlots();
+});
+
 $('submitProvider').addEventListener('click',async()=>{
   const type=$('providerType').value,name=$('providerName').value.trim(),file=$('credentialFile').files[0];
   const exp=$('providerExperience').value,area=$('providerAreaText').value.trim();
@@ -255,6 +322,7 @@ $('submitProvider').addEventListener('click',async()=>{
     const {error:uploadError}=await supabase.storage.from('provider-credentials').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;
     const {error:credentialError}=await supabase.from('provider_credentials').insert({provider_id:providerId,credential_type:certType,certificate_number:certNo||null,issuing_body:issuer||null,document_path:path,valid_until:$('validUntil').value||null});if(credentialError)throw credentialError;
     $('providerMessage').textContent='వివరాలు సమర్పించబడ్డాయి. స్థితి: సమీక్షలో ఉంది. అడ్మిన్ ధృవీకరణ పూర్తయ్యే వరకు సేవలు ప్రారంభం కావు.';
+    await initProviderAvailability();
   }catch(err){console.error(err);$('providerMessage').textContent='సమర్పణ పూర్తికాలేదు. మీ వివరాలు / లాగిన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';}
   finally{$('submitProvider').disabled=false;}
 });
