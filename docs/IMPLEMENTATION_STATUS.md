@@ -2,24 +2,32 @@
 
 Updated: 2026-12-26
 
-## Completed in this milestone
-- Added a responsive Telugu-first HOMECARE 360 public website foundation at the repository root (`index.html`).
-- Added the brand palette: Royal Navy `#102D4C`, Healthcare Teal `#167C83`, White and Soft Gold `#C6A96B`.
-- Added service overview cards for doctors, nursing, lab tests, physiotherapy, music therapy and elder care.
-- Added a simple three-step explanation, accessibility-conscious large controls, mobile layout and visible service-availability / emergency disclaimers.
+## Completed
+- Added a responsive Telugu-first public website foundation with HOMECARE 360 brand palette and service overview.
+- Created the HOMECARE 360 Supabase project in Mumbai (ap-south-1).
+- Created nine core database tables for user profiles, roles, patients, addresses, service catalog, providers, credentials, bookings and booking events.
+- Enabled Row Level Security on all nine tables and added owner/participant policies.
+- Seeded six initial service categories, including Music Therapy.
+- Re-ran the Supabase security checks after hardening the auth-user trigger; no security warnings were returned.
+- Added a phone-number +91 OTP registration/login interface to the website.
+- Added a Flutter phone OTP screen and Supabase Auth integration source.
+- Added build-time configuration instructions for the Flutter app.
 
-## Not implemented yet
-- Patient, professional or administrator authentication and OTP.
-- Booking submission, provider matching, payments, live tracking or notifications.
-- Backend database, Row Level Security, document storage or admin workflows.
-- Android application build and installation package.
-- Production deployment and end-to-end testing.
+## Important limitations
+- Phone OTP source code is integrated, but actual SMS delivery is NOT active until a supported SMS provider is configured in Supabase Auth. SMS provider fees may apply.
+- Website and Flutter authentication have not yet been end-to-end tested with a real SMS OTP.
+- Flutter source has not yet been compiled; Android native project files and APK are not generated.
+- The website is not yet deployed.
+- Patient booking, provider verification/admin approval, document storage, payments, live tracking, notifications and admin dashboard are not complete.
+- No real patient or provider data has been added.
 
-## Next milestone
-1. Establish the shared application structure for web, admin and Flutter Android.
-2. Define the secure data model and access policies before handling patient information.
-3. Implement patient registration, profile and accessible address capture.
-4. Add tests and verify each workflow before marking it complete.
+## Next steps
+1. Configure a supported SMS provider (only after the owner approves any costs) and test OTP.
+2. Complete patient profile and easy Telugu address capture.
+3. Build provider registration, credential upload and human admin review.
+4. Build booking and admin workflows.
+5. Add Android native project files, compile, test and package the app.
+6. Deploy the website and perform end-to-end privacy/security tests.
 
 ## Safety and privacy
-This repository is public by the owner's choice. Never commit API keys, passwords, private credentials, real patient information, medical reports or identifiable health data. Use environment variables and test-only sample data. AI-assisted credential extraction must be reviewed by an authorized human; AI is not the final verifier or a clinician.
+This repository is public by the owner's choice. Never commit service-role keys, passwords, private credentials, real patient information, medical reports or identifiable health data. Use environment variables and test-only sample data. AI-assisted credential extraction is only a screening aid; an authorized human must make the final verification decision. AI is not a clinician.
