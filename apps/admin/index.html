@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d4c"><title>HOMECARE 360 | Admin</title>
+<style>
+:root{--navy:#102d4c;--teal:#167c83;--gold:#c6a96b;--ink:#18334b;--muted:#627487;--line:#e4ebef;--paper:#f4f7f9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,"Noto Sans Telugu",sans-serif}
+header{background:var(--navy);color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:#d7c69e;font-size:11px;font-weight:500}
+main{width:min(1100px,94%);margin:28px auto}.panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h1,h2,h3{color:var(--navy);margin-top:0}h1{font-size:25px}h2{font-size:19px}
+input,select,textarea{font:inherit;padding:11px;border:1px solid var(--line);border-radius:9px;width:100%;margin:5px 0 12px}
+button,.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--teal);color:white;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf2f5;color:var(--navy)}.danger{background:#a33b3b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:var(--muted);font-size:13px}.status{padding:10px 12px;background:#edf5f5;border-radius:9px;margin:10px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button[aria-pressed=true]{background:var(--navy)}
+.item{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}.item h3{margin:0 0 6px}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#edf2f5;font-size:12px}
+.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:0 0 auto}
+@media(min-width:700px){.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">HOMECARE 360 <small>SECURE ADMIN CONSOLE</small></div><button id="logout" class="secondary hidden">లాగ్ అవుట్</button></header>
+<main>
+<section id="login" class="panel">
+<h1>అడ్మిన్ లాగిన్</h1><p class="muted">అధికారికంగా admin role కేటాయించిన ఖాతాలకే ప్రవేశం ఉంటుంది.</p>
+<div class="login-grid"><div><label>మొబైల్ నంబర్</label><input id="phone" inputmode="numeric" maxlength="10" placeholder="10 అంకెల నంబర్"></div><div><label>పేరు (OTP పంపడానికి)</label><input id="name" placeholder="మీ పేరు"></div></div>
+<button id="send">OTP పంపండి</button><div id="otpBox" class="hidden"><label>OTP</label><input id="otp" inputmode="numeric" maxlength="6"><button id="verify">ధృవీకరించండి</button></div>
+<div id="loginMsg" class="status" role="status">OTP SMS సేవ Supabase Authలో ప్రారంభించి ఉండాలి.</div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h1>అడ్మిన్ డ్యాష్‌బోర్డ్</h1><p class="muted">సర్టిఫికెట్లు మరియు సేవాదారుల అర్హతలను అధికారిక రిజిస్టర్‌తో మానవ సమీక్ష ద్వారా మాత్రమే నిర్ధారించండి. AI స్క్రీనింగ్ తుది ఆమోదం కాదు.</p><div class="tabs"><button data-tab="providers" aria-pressed="true">సేవాదారుల సమీక్ష</button><button data-tab="bookings" aria-pressed="false">బుకింగ్‌లు</button></div><div id="msg" class="status">డేటా లోడ్ అవుతోంది…</div></div>
+<div id="providersPane" class="panel"><h2>పెండింగ్ సేవాదారులు</h2><div id="providersList"></div></div>
+<div id="bookingsPane" class="panel hidden"><h2>బుకింగ్ నిర్వహణ</h2><div id="bookingsList"></div></div>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://iivuhjedakhyeuxhqiig.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_5X-qyxpCTOH3CcW3aWX2lA_nbIkXygY';
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let currentPhone='';
+function say(message){$('msg').textContent=message}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function showDashboard(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');return}
+ const {data:roles,error}=await db.from('user_roles').select('role').eq('user_id',user.id);
+ if(error||!roles?.some(r=>r.role==='admin')){await db.auth.signOut();$('loginMsg').textContent='ఈ ఖాతాకు అడ్మిన్ అనుమతి లేదు. సిస్టమ్ నిర్వాహకుడిని సంప్రదించండి.';return}
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await loadProviders();await loadBookings();
+}
+$('send').onclick=async()=>{const digits=$('phone').value.replace(/\D/g,'');if(digits.length!==10||!$('name').value.trim()){$('loginMsg').textContent='పేరు మరియు సరైన 10 అంకెల నంబర్ ఇవ్వండి.';return}currentPhone='+91'+digits;$('send').disabled=true;const {error}=await db.auth.signInWithOtp({phone:currentPhone,options:{data:{full_name:$('name').value.trim()}}});$('send').disabled=false;$('loginMsg').textContent=error?'OTP పంపలేకపోయాము. Auth SMS సెట్టింగ్స్ తనిఖీ చేయండి.':'OTP పంపించాం. SMSలో వచ్చిన కోడ్ నమోదు చేయండి.';if(!error)$('otpBox').classList.remove('hidden')};
+$('verify').onclick=async()=>{const token=$('otp').value.trim();if(!/^\d{6}$/.test(token)){$('loginMsg').textContent='6 అంకెల OTP ఇవ్వండి.';return}const {error}=await db.auth.verifyOtp({phone:currentPhone,token,type:'sms'});if(error){$('loginMsg').textContent='OTP ధృవీకరణ విఫలమైంది.';return}await showDashboard()};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('providersPane').classList.toggle('hidden',b.dataset.tab!=='providers');$('bookingsPane').classList.toggle('hidden',b.dataset.tab!=='bookings')});
+async function loadProviders(){
+ const {data,error}=await db.from('provider_profiles').select('id,provider_code,professional_type,display_name,experience_years,bio,service_area,verification_status,created_at,provider_credentials(id,credential_type,certificate_number,issuing_body,document_path,valid_until,review_status,reviewer_note)').order('created_at',{ascending:false}).limit(100);
+ if(error){say('సేవాదారుల వివరాలు లోడ్ కాలేదు. అనుమతులు తనిఖీ చేయండి.');return}
+ const host=$('providersList');host.replaceChildren();const pending=(data||[]).filter(p=>p.verification_status!=='verified');
+ if(!pending.length){host.textContent='ప్రస్తుతం పెండింగ్ సమీక్షలు లేవు.';return}
+ for(const p of pending){const card=document.createElement('article');card.className='item';const creds=p.provider_credentials||[];
+ card.innerHTML='<h3>'+esc(p.display_name)+' <span class="pill">'+esc(p.professional_type)+'</span></h3><p class="muted">అనుభవం: '+esc(p.experience_years??'—')+' సంవత్సరాలు · ప్రాంతం: '+esc(p.service_area||'—')+'</p><p>'+esc(p.bio||'')+'</p>';
+ for(const c of creds){const line=document.createElement('div');line.className='status';line.textContent=[c.credential_type,c.certificate_number,c.issuing_body,'Valid until: '+(c.valid_until||'—'),'Review: '+(c.review_status||'pending')].filter(Boolean).join(' · ');const fileBtn=document.createElement('button');fileBtn.className='secondary';fileBtn.textContent='ప్రైవేట్ సర్టిఫికెట్ చూడండి';fileBtn.onclick=async()=>{const {data,error}=await db.storage.from('provider-credentials').createSignedUrl(c.document_path,60);if(error){say('సర్టిఫికెట్ తెరవలేకపోయాము.');return}window.open(data.signedUrl,'_blank','noopener')};line.append(fileBtn);card.append(line)}
+ const note=document.createElement('textarea');note.placeholder='సమీక్ష గమనిక (ఐచ్ఛికం)';note.setAttribute('aria-label','సమీక్ష గమనిక');card.append(note);
+ const actions=document.createElement('div');actions.className='actions';
+ const approve=document.createElement('button');approve.textContent='ధృవీకరించండి';approve.onclick=()=>reviewProvider(p,creds,note.value,'verified',card);
+ const reject=document.createElement('button');reject.textContent='తిరస్కరించండి';reject.className='danger';reject.onclick=()=>reviewProvider(p,creds,note.value,'rejected',card);
+ actions.append(approve,reject);card.append(actions);host.append(card)}
+}
+async function reviewProvider(provider,credentials,note,status,card){
+ if(status==='rejected'&&!note.trim()){say('తిరస్కరణకు కారణం తప్పనిసరిగా నమోదు చేయండి.');return}
+ card.querySelectorAll('button').forEach(b=>b.disabled=true);
+ const now=new Date().toISOString();
+ for(const c of credentials){const {error}=await db.from('provider_credentials').update({review_status:status==='verified'?'approved':'rejected',reviewer_note:note.trim()||null,reviewed_at:now}).eq('id',c.id);if(error){say('సర్టిఫికెట్ సమీక్ష సేవ్ కాలేదు.');card.querySelectorAll('button').forEach(b=>b.disabled=false);return}}
+ const {error}=await db.from('provider_profiles').update({verification_status:status}).eq('id',provider.id);
+ if(error){say('సేవాదారు స్థితి మార్చలేకపోయాము.');card.querySelectorAll('button').forEach(b=>b.disabled=false);return}
+ say('సమీక్ష సేవ్ అయింది.');await loadProviders();
+}
+async function loadBookings(){
+ const {data,error}=await db.from('bookings').select('id,booking_code,status,requested_at,quoted_amount,service_catalog(name_te,name_en),provider_profiles(display_name)').order('created_at',{ascending:false}).limit(100);
+ if(error){$('bookingsList').textContent='బుకింగ్‌లు లోడ్ కాలేదు.';return}
+ const host=$('bookingsList');host.replaceChildren();if(!data?.length){host.textContent='ఇంకా బుకింగ్‌లు లేవు.';return}
+ for(const b of data){const card=document.createElement('article');card.className='item';const service=b.service_catalog?.name_te||b.service_catalog?.name_en||'సేవ';card.innerHTML='<h3>'+esc(b.booking_code)+' · '+esc(service)+'</h3><p class="muted">'+esc(new Date(b.requested_at).toLocaleString('te-IN'))+' · '+esc(b.provider_profiles?.display_name||'సేవాదారు కేటాయించలేదు')+'</p>';
+ const select=document.createElement('select');['pending','confirmed','provider_assigned','on_the_way','in_progress','completed','cancelled'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;o.selected=s===b.status;select.append(o)});
+ const save=document.createElement('button');save.textContent='స్థితి సేవ్ చేయండి';save.onclick=async()=>{save.disabled=true;const {error}=await db.from('bookings').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',b.id);save.disabled=false;say(error?'బుకింగ్ స్థితి మార్చలేకపోయాము.':'బుకింగ్ స్థితి సేవ్ అయింది.');if(!error)await loadBookings()};card.append(select,save);host.append(card)}
+}
+db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(showDashboard,0)});await showDashboard();
+</script>
+</body></html>
