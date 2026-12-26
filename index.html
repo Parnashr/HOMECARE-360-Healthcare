@@ -33,6 +33,16 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
 .auth-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}.auth-message{font-size:13px;margin-top:12px;min-height:20px;color:var(--teal)}
 .auth-close{float:right;border:0;background:#edf3f5;border-radius:9px;padding:7px 11px;cursor:pointer}
 @media(max-width:460px){#loginOpen{padding:10px 11px;font-size:12px}}
+.profile-area{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.profile-area h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+.profile-area .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+.address-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.address-grid .wide{grid-column:1/-1}
+.profile-area input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.saved-addresses{font-size:12px;color:var(--muted);margin-top:12px}
+.saved-address{padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+@media(max-width:460px){.address-grid{grid-template-columns:1fr}.address-grid .wide{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -57,6 +67,24 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
       <div class="auth-actions"><button class="btn" id="verifyOtp" type="button">OTP ధృవీకరించండి</button></div>
     </div>
     <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+
+    <div class="profile-area" id="profileArea" hidden>
+      <h3>మీ చిరునామా నమోదు చేయండి</h3>
+      <p class="hint">GPS లేదా వివరాలు టైప్ చేసి చిరునామాను సేవ్ చేయండి. GPS తప్పైతే మీరు సరిచేయవచ్చు.</p>
+      <div class="address-grid">
+        <input id="addrHouse" class="wide" placeholder="ఇంటి నంబర్ / వీధి పేరు" autocomplete="street-address">
+        <input id="addrLocality" class="wide" placeholder="గ్రామం / కాలనీ / ప్రాంతం">
+        <input id="addrDistrict" placeholder="జిల్లా">
+        <input id="addrPin" inputmode="numeric" maxlength="6" placeholder="PIN కోడ్">
+        <input id="addrLandmark" class="wide" placeholder="దగ్గరలో గుర్తింపు స్థలం (ఐచ్ఛికం)">
+      </div>
+      <div class="auth-actions">
+        <button class="btn secondary" id="getLocation" type="button">నా GPS లొకేషన్ పొందండి</button>
+        <button class="btn" id="saveAddress" type="button">చిరునామా సేవ్ చేయండి</button>
+      </div>
+      <div class="auth-message" id="addressMessage" role="status" aria-live="polite"></div>
+      <div class="saved-addresses" id="savedAddresses"></div>
+    </div>
     <p style="font-size:11px;margin-top:12px">మీ వివరాలు సురక్షితంగా నిర్వహించబడతాయి. అత్యవసర వైద్య సహాయం కోసం 112 / 108 సంప్రదించండి.</p>
   </div>
 </div>
@@ -111,10 +139,52 @@ $('verifyOtp').addEventListener('click', async () => {
   $('verifyOtp').disabled=false;
   if(error){ $('authMessage').textContent='OTP సరైంది కాదు లేదా గడువు ముగిసింది. మళ్లీ ప్రయత్నించండి.'; console.error(error); return; }
   $('authMessage').textContent='లాగిన్ విజయవంతం. స్వాగతం '+(data.user?.user_metadata?.full_name || '')+'!';
-  $('authTitle').textContent='లాగిన్ విజయవంతం';
+  $('authTitle').textContent='మీ వివరాలు';
   $('otpArea').hidden=true;
   $('sendOtp').hidden=true;
-  $('authName').disabled=true; $('authPhone').disabled=true;
+  $('authName').hidden=true; $('authPhone').hidden=true;
+  $('profileArea').hidden=false;
+  await loadSavedAddresses();
 });
+let savedLatitude = null, savedLongitude = null;
+async function loadSavedAddresses(){
+  const {data,error}=await supabase.from('patient_addresses')
+    .select('id,label,house_street,locality_village,district,pincode,landmark,is_default')
+    .order('created_at',{ascending:false});
+  if(error){$('savedAddresses').textContent='సేవ్ చేసిన చిరునామాలను లోడ్ చేయలేకపోయాము.';return;}
+  const host=$('savedAddresses'); host.replaceChildren();
+  if(!data?.length){host.textContent='ఇంకా చిరునామా సేవ్ చేయలేదు.';return;}
+  const heading=document.createElement('strong'); heading.textContent='మీ సేవ్ చేసిన చిరునామాలు';host.append(heading);
+  data.forEach(a=>{
+    const item=document.createElement('div');item.className='saved-address';
+    const line=document.createElement('div');
+    line.textContent=[a.house_street,a.locality_village,a.district,a.pincode,a.landmark].filter(Boolean).join(', ');
+    item.append(line);host.append(item);
+  });
+}
+$('getLocation').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('addressMessage').textContent='ఈ బ్రౌజర్ GPS లొకేషన్‌కు మద్దతు ఇవ్వడం లేదు.';return;}
+  $('addressMessage').textContent='మీ అనుమతితో GPS లొకేషన్ పొందుతున్నాము...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    savedLatitude=pos.coords.latitude;savedLongitude=pos.coords.longitude;
+    $('addressMessage').textContent='GPS లొకేషన్ వచ్చింది. చిరునామా వివరాలు కూడా నమోదు చేసి సేవ్ చేయండి.';
+  },()=>{$('addressMessage').textContent='GPS లొకేషన్ రాలేదు. చిరునామాను చేతితో నమోదు చేయవచ్చు.';},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+});
+$('saveAddress').addEventListener('click',async()=>{
+  const house=$('addrHouse').value.trim(), locality=$('addrLocality').value.trim(), district=$('addrDistrict').value.trim(), pin=$('addrPin').value.trim();
+  if(!house||!locality||!district){$('addressMessage').textContent='ఇంటి వీధి, ప్రాంతం, జిల్లా తప్పనిసరిగా నమోదు చేయండి.';return;}
+  if(pin&&!/^\\d{6}$/.test(pin)){$('addressMessage').textContent='సరైన 6 అంకెల PIN కోడ్ నమోదు చేయండి.';return;}
+  $('saveAddress').disabled=true;$('addressMessage').textContent='చిరునామా సేవ్ చేస్తున్నాము...';
+  const {error}=await supabase.from('patient_addresses').insert({
+    label:'Home',house_street:house,locality_village:locality,district,state:'Telangana',
+    pincode:pin||null,landmark:$('addrLandmark').value.trim()||null,
+    latitude:savedLatitude,longitude:savedLongitude,is_default:true
+  });
+  $('saveAddress').disabled=false;
+  if(error){$('addressMessage').textContent='సేవ్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.';console.error(error);return;}
+  $('addressMessage').textContent='చిరునామా విజయవంతంగా సేవ్ అయింది.';
+  await loadSavedAddresses();
+});
+
 </script>
 </body></html>
