@@ -68,10 +68,11 @@ async function loadProviders(){
  actions.append(approve,reject);card.append(actions);host.append(card)}
 }
 async function reviewProvider(provider,credentials,note,status,card){
+ if(!credentials.length){say('సమీక్షించడానికి సర్టిఫికెట్ లేదు.');return}
  if(status==='rejected'&&!note.trim()){say('తిరస్కరణకు కారణం తప్పనిసరిగా నమోదు చేయండి.');return}
  card.querySelectorAll('button').forEach(b=>b.disabled=true);
  const now=new Date().toISOString();
- for(const c of credentials){const {error}=await db.from('provider_credentials').update({review_status:status==='verified'?'approved':'rejected',reviewer_note:note.trim()||null,reviewed_at:now}).eq('id',c.id);if(error){say('సర్టిఫికెట్ సమీక్ష సేవ్ కాలేదు.');card.querySelectorAll('button').forEach(b=>b.disabled=false);return}}
+ for(const c of credentials){const {error}=await db.from('provider_credentials').update({review_status:status==='verified'?'verified':'rejected',reviewer_note:note.trim()||null,reviewed_at:now}).eq('id',c.id);if(error){say('సర్టిఫికెట్ సమీక్ష సేవ్ కాలేదు.');card.querySelectorAll('button').forEach(b=>b.disabled=false);return}}
  const {error}=await db.from('provider_profiles').update({verification_status:status}).eq('id',provider.id);
  if(error){say('సేవాదారు స్థితి మార్చలేకపోయాము.');card.querySelectorAll('button').forEach(b=>b.disabled=false);return}
  say('సమీక్ష సేవ్ అయింది.');await loadProviders();
