@@ -115,7 +115,7 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
 <article class="service"><div class="ico">🎵</div><h3>మ్యూజిక్ థెరపీ</h3><p>విశ్రాంతి మరియు శ్రేయస్సు కోసం మ్యూజిక్ థెరపీ సెషన్లు.</p></article>
 <article class="service"><div class="ico">🤝</div><h3>ఎల్డర్ కేర్</h3><p>వృద్ధుల రోజువారీ సంరక్షణకు సహాయక సేవలు.</p></article>
 </div>
-<div class="notice"><strong>ముఖ్య గమనిక:</strong> ఇది ప్రారంభ వెబ్‌సైట్ రూపకల్పన మాత్రమే. ప్రస్తుతం బుకింగ్, లాగిన్, OTP లేదా చెల్లింపులు పనిచేయవు. సేవలు ప్రారంభించే ముందు ప్రతి ప్రాంతంలోని ప్రొవైడర్ల అర్హతలు మరియు లభ్యత ధృవీకరించబడతాయి. అత్యవసర పరిస్థితుల్లో 112 / 108 వంటి అధికారిక సేవలను సంప్రదించండి.</div>
+<div class="notice"><strong>ముఖ్య గమనిక:</strong> ఇది అభివృద్ధిలో ఉన్న ప్లాట్‌ఫారమ్. OTP SMS సేవ ఇంకా ప్రారంభించలేదు; బుకింగ్ అభ్యర్థన ఫీచర్ కోడ్ జోడించబడింది కానీ నిజమైన యూజర్‌తో పరీక్షించలేదు. సేవలు ప్రారంభించే ముందు ప్రతి ప్రాంతంలోని ప్రొవైడర్ల అర్హతలు, లభ్యత మరియు ఛార్జీలు ధృవీకరించబడతాయి. అత్యవసర పరిస్థితుల్లో 112 / 108 వంటి అధికారిక సేవలను సంప్రదించండి.</div>
 </div></section>
 <section class="band" id="how"><div class="wrap"><div class="section-head"><div class="eyebrow">SIMPLE STEPS</div><h2>సేవ పొందే విధానం</h2><p>సులభంగా అర్థమయ్యేలా, తక్కువ దశల్లో సేవ పొందే విధంగా మా ప్లాట్‌ఫారమ్ రూపొందించబడుతుంది.</p></div>
 <div class="steps"><article class="step"><div class="num">01 / SELECT</div><h3>సేవను ఎంచుకోండి</h3><p>మీకు కావాల్సిన ఆరోగ్య సేవను ఎంచుకోండి.</p></article><article class="step"><div class="num">02 / SHARE</div><h3>చిరునామా ఇవ్వండి</h3><p>GPS, వాయిస్ లేదా సులభమైన చిరునామా ఫారమ్ ద్వారా వివరాలు ఇవ్వండి.</p></article><article class="step"><div class="num">03 / CONFIRM</div><h3>ధృవీకరణ పొందండి</h3><p>సేవ అందుబాటు, అర్హత కలిగిన ప్రొవైడర్ మరియు ఛార్జీలు నిర్ధారించిన తర్వాతే బుకింగ్ ఖరారు అవుతుంది.</p></article></div>
@@ -132,6 +132,7 @@ $('loginOpen').addEventListener('click', () => { backdrop.style.display='flex'; 
 $('loginClose').addEventListener('click', () => { backdrop.style.display='none'; });
 backdrop.addEventListener('click', (e) => { if(e.target===backdrop) backdrop.style.display='none'; });
 let currentPhone = '';
+$('bookingDate').min = new Date().toLocaleDateString('en-CA');
 $('sendOtp').addEventListener('click', async () => {
   const name = $('authName').value.trim();
   const digits = $('authPhone').value.replace(/\D/g,'');
