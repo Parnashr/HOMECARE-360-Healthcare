@@ -43,6 +43,8 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
 .saved-address{padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 @media(max-width:460px){.address-grid{grid-template-columns:1fr}.address-grid .wide{grid-column:auto}}
 
+
+.booking-area{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.booking-area h3{color:var(--navy);margin:0 0 6px;font-size:17px}.booking-area label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:var(--navy)}.booking-area select,.booking-area input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}.booking-history{font-size:12px;margin-top:12px;color:var(--muted)}.booking-item{padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.booking-item strong{color:var(--navy)}
 </style>
 </head>
 <body>
@@ -84,6 +86,17 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
       </div>
       <div class="auth-message" id="addressMessage" role="status" aria-live="polite"></div>
       <div class="saved-addresses" id="savedAddresses"></div>
+      <div class="booking-area" id="bookingArea" hidden>
+        <h3>హోమ్‌కేర్ సేవ బుక్ చేయండి</h3>
+        <p class="hint">మీకు కావాల్సిన సేవ, తేదీ, సమయం, చిరునామా ఎంచుకోండి. ఇది అభ్యర్థన మాత్రమే; బృందం నిర్ధారించిన తర్వాతే బుకింగ్ ఖరారు అవుతుంది.</p>
+        <label for="bookingService">ఏ సేవ కావాలి?</label><select id="bookingService"><option value="">సేవను ఎంచుకోండి</option></select>
+        <label for="bookingAddress">సేవ అందించాల్సిన చిరునామా</label><select id="bookingAddress"><option value="">చిరునామా ఎంచుకోండి</option></select>
+        <label for="bookingDate">తేదీ</label><input id="bookingDate" type="date">
+        <label for="bookingTime">సమయం</label><input id="bookingTime" type="time">
+        <div class="auth-actions"><button class="btn" id="createBooking" type="button">బుకింగ్ అభ్యర్థన పంపండి</button></div>
+        <div class="auth-message" id="bookingMessage" role="status" aria-live="polite"></div>
+        <div class="booking-history" id="bookingHistory"></div>
+      </div>
     </div>
     <p style="font-size:11px;margin-top:12px">మీ వివరాలు సురక్షితంగా నిర్వహించబడతాయి. అత్యవసర వైద్య సహాయం కోసం 112 / 108 సంప్రదించండి.</p>
   </div>
@@ -144,7 +157,10 @@ $('verifyOtp').addEventListener('click', async () => {
   $('sendOtp').hidden=true;
   $('authName').hidden=true; $('authPhone').hidden=true;
   $('profileArea').hidden=false;
+  $('bookingArea').hidden=false;
   await loadSavedAddresses();
+  await loadServices();
+  await loadBookings();
 });
 let savedLatitude = null, savedLongitude = null;
 async function loadSavedAddresses(){
@@ -153,6 +169,8 @@ async function loadSavedAddresses(){
     .order('created_at',{ascending:false});
   if(error){$('savedAddresses').textContent='సేవ్ చేసిన చిరునామాలను లోడ్ చేయలేకపోయాము.';return;}
   const host=$('savedAddresses'); host.replaceChildren();
+  const addressSelect=$('bookingAddress');
+  if(addressSelect){addressSelect.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='చిరునామా ఎంచుకోండి';addressSelect.append(first);(data||[]).forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=[a.house_street,a.locality_village,a.district,a.pincode].filter(Boolean).join(', ');addressSelect.append(o);});}
   if(!data?.length){host.textContent='ఇంకా చిరునామా సేవ్ చేయలేదు.';return;}
   const heading=document.createElement('strong'); heading.textContent='మీ సేవ్ చేసిన చిరునామాలు';host.append(heading);
   data.forEach(a=>{
@@ -184,6 +202,31 @@ $('saveAddress').addEventListener('click',async()=>{
   if(error){$('addressMessage').textContent='సేవ్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.';console.error(error);return;}
   $('addressMessage').textContent='చిరునామా విజయవంతంగా సేవ్ అయింది.';
   await loadSavedAddresses();
+});
+async function loadServices(){
+  const {data,error}=await supabase.from('service_catalog').select('id,name_te,name_en').eq('is_active',true).order('id');
+  const select=$('bookingService');if(error||!select){$('bookingMessage').textContent='సేవల జాబితా లోడ్ కాలేదు.';return;}
+  select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='సేవను ఎంచుకోండి';select.append(first);
+  (data||[]).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name_te||s.name_en;select.append(o);});
+}
+async function loadBookings(){
+  const {data,error}=await supabase.from('bookings').select('booking_code,status,requested_at,service_catalog(name_te,name_en)').order('created_at',{ascending:false}).limit(10);
+  const host=$('bookingHistory');if(error){host.textContent='మీ బుకింగ్‌లను ప్రస్తుతం లోడ్ చేయలేకపోయాము.';return;}
+  host.replaceChildren();const h=document.createElement('strong');h.textContent='మీ తాజా బుకింగ్ అభ్యర్థనలు';host.append(h);
+  if(!data?.length){const p=document.createElement('p');p.textContent='ఇంకా బుకింగ్ అభ్యర్థనలు లేవు.';host.append(p);return;}
+  data.forEach(b=>{const item=document.createElement('div');item.className='booking-item';const title=document.createElement('strong');title.textContent=(b.service_catalog?.name_te||b.service_catalog?.name_en||'హెల్త్‌కేర్ సేవ')+' · '+b.booking_code;const detail=document.createElement('div');detail.textContent=new Date(b.requested_at).toLocaleString('te-IN')+' · '+({pending:'అభ్యర్థన అందింది',confirmed:'నిర్ధారించబడింది',provider_assigned:'సేవాదారు కేటాయించారు',on_the_way:'వస్తున్నారు',in_progress:'సేవ కొనసాగుతోంది',completed:'పూర్తయింది',cancelled:'రద్దు'}[b.status]||b.status);item.append(title,detail);host.append(item);});
+}
+$('createBooking').addEventListener('click',async()=>{
+  const serviceId=$('bookingService').value,addressId=$('bookingAddress').value,date=$('bookingDate').value,time=$('bookingTime').value;
+  if(!serviceId||!addressId||!date||!time){$('bookingMessage').textContent='సేవ, చిరునామా, తేదీ, సమయం అన్నీ ఎంచుకోండి.';return;}
+  const requestedAt=new Date(date+'T'+time+':00+05:30');if(Number.isNaN(requestedAt.getTime())||requestedAt.getTime()<Date.now()-60000){$('bookingMessage').textContent='గత తేదీ లేదా సమయం ఎంచుకోకండి.';return;}
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){$('bookingMessage').textContent='ముందుగా మళ్లీ లాగిన్ అవ్వండి.';return;}
+  $('createBooking').disabled=true;$('bookingMessage').textContent='మీ అభ్యర్థన పంపుతున్నాము...';
+  const {data,error}=await supabase.from('bookings').insert({patient_user_id:user.id,service_id:Number(serviceId),address_id:addressId,requested_at:requestedAt.toISOString()}).select('booking_code').single();
+  $('createBooking').disabled=false;
+  if(error){$('bookingMessage').textContent='బుకింగ్ పంపలేకపోయాము. చిరునామా సేవ్ అయిందో, లాగిన్ కొనసాగుతోందో తనిఖీ చేయండి.';console.error(error);return;}
+  $('bookingMessage').textContent='మీ అభ్యర్థన అందింది. రిఫరెన్స్: '+data.booking_code+'. సేవ అందుబాటు నిర్ధారణ తర్వాత మీకు సమాచారం ఇస్తాము.';
+  await loadBookings();
 });
 
 </script>
