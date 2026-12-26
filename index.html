@@ -163,7 +163,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase = createClient('https://iivuhjedakhyeuxhqiig.supabase.co','sb_publishable_5X-qyxpCTOH3CcW3aWX2lA_nbIkXygY');
 const $ = (id) => document.getElementById(id);
 const backdrop = $('authBackdrop');
-$('loginOpen').addEventListener('click', () => { backdrop.style.display='flex'; $('authName').focus(); });
+$('loginOpen').addEventListener('click', () => { backdrop.style.display='flex'; ($('profileArea').hidden ? $('authName') : $('logoutBtn')).focus(); });
 $('loginClose').addEventListener('click', () => { backdrop.style.display='none'; });
 backdrop.addEventListener('click', (e) => { if(e.target===backdrop) backdrop.style.display='none'; });
 let currentPhone = '';
