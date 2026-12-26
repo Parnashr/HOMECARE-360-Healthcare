@@ -45,6 +45,8 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
 
 
 .booking-area{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.booking-area h3{color:var(--navy);margin:0 0 6px;font-size:17px}.booking-area label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:var(--navy)}.booking-area select,.booking-area input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}.booking-history{font-size:12px;margin-top:12px;color:var(--muted)}.booking-item{padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.booking-item strong{color:var(--navy)}
+
+.provider-area{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.provider-area h3{color:var(--navy);margin:0 0 6px;font-size:17px}.provider-area label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:var(--navy)}.provider-area input,.provider-area select,.provider-area textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}.provider-area textarea{min-height:78px;resize:vertical}.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.provider-grid .wide{grid-column:1/-1}.provider-note{font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:460px){.provider-grid{grid-template-columns:1fr}.provider-grid .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -96,6 +98,25 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
         <div class="auth-actions"><button class="btn" id="createBooking" type="button">బుకింగ్ అభ్యర్థన పంపండి</button></div>
         <div class="auth-message" id="bookingMessage" role="status" aria-live="polite"></div>
         <div class="booking-history" id="bookingHistory"></div>
+      </div>
+      <div class="provider-area" id="providerArea">
+        <h3>సేవాదారుగా నమోదు చేసుకోండి</h3>
+        <p class="hint">డాక్టర్, నర్స్ లేదా ఇతర సేవా నిపుణులు తమ వివరాలు, అర్హత పత్రాలు సమర్పించవచ్చు. అడ్మిన్ ధృవీకరణ పూర్తయ్యే వరకు సేవలు అందించలేరు.</p>
+        <div class="provider-grid">
+          <div class="wide"><label for="providerType">మీ వృత్తి / సేవ</label><select id="providerType"><option value="">ఎంచుకోండి</option><option value="doctor">డాక్టర్</option><option value="nurse">నర్స్</option><option value="lab_technician">ల్యాబ్ టెక్నీషియన్</option><option value="physiotherapist">ఫిజియోథెరపిస్ట్</option><option value="music_therapist">మ్యూజిక్ థెరపిస్ట్</option><option value="elder_care">ఎల్డర్ కేర్</option><option value="service_partner">ఇతర సేవా భాగస్వామి</option></select></div>
+          <div class="wide"><label for="providerName">పూర్తి పేరు</label><input id="providerName" placeholder="సర్టిఫికెట్‌లో ఉన్న పేరు"></div>
+          <div><label for="providerExperience">అనుభవం (సంవత్సరాలు)</label><input id="providerExperience" type="number" min="0" max="70" placeholder="ఉదా: 5"></div>
+          <div><label for="providerAreaText">సేవా ప్రాంతం</label><input id="providerAreaText" placeholder="జిల్లా / నగరం"></div>
+          <div class="wide"><label for="providerBio">అర్హత / పరిచయం</label><textarea id="providerBio" placeholder="మీ విద్యార్హతలు, సేవల వివరాలు"></textarea></div>
+          <div><label for="credentialType">సర్టిఫికెట్ రకం</label><input id="credentialType" placeholder="ఉదా: Nursing / MBBS"></div>
+          <div><label for="certificateNumber">సర్టిఫికెట్ నంబర్</label><input id="certificateNumber" placeholder="సర్టిఫికెట్ నంబర్"></div>
+          <div class="wide"><label for="issuingBody">జారీ చేసిన సంస్థ / కౌన్సిల్</label><input id="issuingBody" placeholder="సంస్థ పేరు"></div>
+          <div><label for="validUntil">చెల్లుబాటు తేదీ (ఉంటే)</label><input id="validUntil" type="date"></div>
+          <div><label for="credentialFile">సర్టిఫికెట్ ఫైల్ (PDF / JPG / PNG)</label><input id="credentialFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></div>
+        </div>
+        <div class="auth-actions"><button class="btn" id="submitProvider" type="button">వివరాలు & సర్టిఫికెట్ సమర్పించండి</button></div>
+        <div class="auth-message" id="providerMessage" role="status" aria-live="polite"></div>
+        <p class="provider-note">గరిష్ఠ ఫైల్ పరిమాణం 10 MB. ఫైల్ ప్రైవేట్ స్టోరేజ్‌లో ఉంటుంది. AI/సిస్టమ్ ప్రాథమిక స్క్రీనింగ్‌కు మాత్రమే; తుది అర్హత ధృవీకరణ అధికారిక రిజిస్టర్ / సంస్థ మరియు మానవ అడ్మిన్ సమీక్షతో జరుగుతుంది.</p>
       </div>
     </div>
     <p style="font-size:11px;margin-top:12px">మీ వివరాలు సురక్షితంగా నిర్వహించబడతాయి. అత్యవసర వైద్య సహాయం కోసం 112 / 108 సంప్రదించండి.</p>
@@ -217,6 +238,26 @@ async function loadBookings(){
   if(!data?.length){const p=document.createElement('p');p.textContent='ఇంకా బుకింగ్ అభ్యర్థనలు లేవు.';host.append(p);return;}
   data.forEach(b=>{const item=document.createElement('div');item.className='booking-item';const title=document.createElement('strong');title.textContent=(b.service_catalog?.name_te||b.service_catalog?.name_en||'హెల్త్‌కేర్ సేవ')+' · '+b.booking_code;const detail=document.createElement('div');detail.textContent=new Date(b.requested_at).toLocaleString('te-IN')+' · '+({pending:'అభ్యర్థన అందింది',confirmed:'నిర్ధారించబడింది',provider_assigned:'సేవాదారు కేటాయించారు',on_the_way:'వస్తున్నారు',in_progress:'సేవ కొనసాగుతోంది',completed:'పూర్తయింది',cancelled:'రద్దు'}[b.status]||b.status);item.append(title,detail);host.append(item);});
 }
+$('submitProvider').addEventListener('click',async()=>{
+  const type=$('providerType').value,name=$('providerName').value.trim(),file=$('credentialFile').files[0];
+  const exp=$('providerExperience').value,area=$('providerAreaText').value.trim();
+  const certType=$('credentialType').value.trim(),certNo=$('certificateNumber').value.trim(),issuer=$('issuingBody').value.trim();
+  if(!type||!name||!certType||!file){$('providerMessage').textContent='వృత్తి, పేరు, సర్టిఫికెట్ రకం, ఫైల్ తప్పనిసరి.';return;}
+  if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){$('providerMessage').textContent='PDF/JPG/PNG/WebP ఫైల్ మాత్రమే; పరిమాణం 10 MB లోపు ఉండాలి.';return;}
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){$('providerMessage').textContent='మళ్లీ లాగిన్ చేసి ప్రయత్నించండి.';return;}
+  $('submitProvider').disabled=true;$('providerMessage').textContent='మీ వివరాలు సురక్షితంగా సమర్పిస్తున్నాము...';
+  try{
+    const {data:existing,error:lookupError}=await supabase.from('provider_profiles').select('id').eq('user_id',user.id).maybeSingle();if(lookupError)throw lookupError;
+    let providerId=existing?.id;
+    if(!providerId){const {data:created,error:createError}=await supabase.from('provider_profiles').insert({user_id:user.id,professional_type:type,display_name:name,experience_years:exp===''?null:Number(exp),bio:$('providerBio').value.trim()||null,service_area:area||null}).select('id').single();if(createError)throw createError;providerId=created.id;}
+    else{const {error:updateError}=await supabase.from('provider_profiles').update({professional_type:type,display_name:name,experience_years:exp===''?null:Number(exp),bio:$('providerBio').value.trim()||null,service_area:area||null}).eq('id',providerId);if(updateError)throw updateError;}
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80),path=user.id+'/'+Date.now()+'_'+safeName;
+    const {error:uploadError}=await supabase.storage.from('provider-credentials').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;
+    const {error:credentialError}=await supabase.from('provider_credentials').insert({provider_id:providerId,credential_type:certType,certificate_number:certNo||null,issuing_body:issuer||null,document_path:path,valid_until:$('validUntil').value||null});if(credentialError)throw credentialError;
+    $('providerMessage').textContent='వివరాలు సమర్పించబడ్డాయి. స్థితి: సమీక్షలో ఉంది. అడ్మిన్ ధృవీకరణ పూర్తయ్యే వరకు సేవలు ప్రారంభం కావు.';
+  }catch(err){console.error(err);$('providerMessage').textContent='సమర్పణ పూర్తికాలేదు. మీ వివరాలు / లాగిన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';}
+  finally{$('submitProvider').disabled=false;}
+});
 $('createBooking').addEventListener('click',async()=>{
   const serviceId=$('bookingService').value,addressId=$('bookingAddress').value,date=$('bookingDate').value,time=$('bookingTime').value;
   if(!serviceId||!addressId||!date||!time){$('bookingMessage').textContent='సేవ, చిరునామా, తేదీ, సమయం అన్నీ ఎంచుకోండి.';return;}
