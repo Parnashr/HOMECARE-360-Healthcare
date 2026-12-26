@@ -9,24 +9,25 @@ Updated: 2026-12-26
 - Enabled Row Level Security on all nine tables and added owner/participant policies.
 - Seeded six initial service categories, including Music Therapy.
 - Hardened the auth-user trigger function and re-ran Supabase security checks; no security warnings were returned.
-- Added a supporting index for booking-event actor lookups after the database performance check identified the missing foreign-key index.
+- Added a supporting index for booking-event actor lookups.
 - Added a phone-number +91 OTP registration/login interface to the website.
 - Added a Flutter phone OTP screen and Supabase Auth integration source.
-- Added build-time configuration instructions for the Flutter app.
+- Added patient address capture to the website after sign-in: manual address fields, optional GPS coordinates, PIN validation and saved-address listing.
+- Reviewed the website address form against the existing patient-address ownership policies.
 
 ## Important limitations
-- Phone OTP source code is integrated, but actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
-- Website and Flutter authentication have not yet been end-to-end tested with a real SMS OTP.
+- Actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
+- Website OTP, address save/list and Flutter authentication have not been end-to-end tested with a real authenticated user.
 - Flutter source has not yet been compiled; Android native project files and APK are not generated.
 - The website is not yet deployed.
-- Patient booking, provider verification/admin approval, document storage, payments, live tracking, notifications and admin dashboard are not complete.
+- Patient booking, provider verification/admin approval, secure document storage, payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
 
 ## Next steps
 1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
-2. Complete patient profile and easy Telugu address capture.
+2. Test sign-in and address save/list using a controlled test account.
 3. Build provider registration, credential upload and human admin review.
-4. Build booking and admin workflows.
+4. Build booking and admin workflows with strict role-based access.
 5. Add Android native project files, compile, test and package the app.
 6. Deploy the website and perform end-to-end privacy/security tests.
 
