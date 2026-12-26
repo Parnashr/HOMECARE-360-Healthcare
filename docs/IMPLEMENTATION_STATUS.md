@@ -20,6 +20,8 @@ Updated: 2026-12-26
 - Added website provider onboarding fields for professional type, name, experience, service area, qualification details and certificate upload.
 - Added provider profile and credential metadata submission; new submissions remain `under_review` and are not treated as verified.
 - Added database triggers that prevent authenticated users from changing provider verification status, provider IDs or credential review decisions.
+- Added `provider_availability` for date/time slots, duplicate-slot prevention and booking-capacity limits.
+- Added RLS so providers manage only their own slots; patients can see only active future slots belonging to verified providers. Owner and patient SELECT access is combined to avoid duplicate permissive SELECT policies.
 
 ## Important limitations
 - Actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
@@ -28,6 +30,7 @@ Updated: 2026-12-26
 - The website is not yet deployed.
 - Booking request code is present but has NOT been end-to-end tested with an authenticated patient; no provider availability confirmation or assignment workflow exists yet.
 - Provider registration and private certificate upload code is present but has NOT been end-to-end tested with a real authenticated provider. Human/admin review screens and approval workflow are not complete.
+- Provider availability database and access policies are in place, but no provider-facing slot calendar or patient slot selection is connected yet.
 - Certificate upload is stored privately and protected by owner-folder policies; cross-account access has not yet been penetration-tested.
 - Payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
@@ -36,9 +39,10 @@ Updated: 2026-12-26
 1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
 2. Test sign-in and address save/list using a controlled test account.
 3. Test provider registration and private certificate upload using a controlled test account; then build the human admin review workflow with trusted reviewer authorization.
-4. Test booking requests with a controlled authenticated account, then build provider assignment and admin workflows with strict role-based access.
-5. Add Android native project files, compile, test and package the app.
-6. Deploy the website and perform end-to-end privacy/security tests.
+4. Build provider availability calendar and patient slot selection, then test booking requests with a controlled authenticated account.
+5. Build trusted admin verification, provider assignment and admin workflows with strict role-based access.
+6. Add Android native project files, compile, test and package the app.
+7. Deploy the website and perform end-to-end privacy/security tests.
 
 ## Safety and privacy
 This repository is public by the owner's choice. Never commit service-role keys, passwords, private credentials, real patient information, medical reports or identifiable health data. Use environment variables and test-only sample data. AI-assisted credential extraction is only a screening aid; an authorized human must make the final verification decision. AI is not a clinician.
