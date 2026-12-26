@@ -73,6 +73,7 @@ footer{background:#0b2035;color:#d7e2e9;padding:30px 0;font-size:13px}.foot{disp
     <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
 
     <div class="profile-area" id="profileArea" hidden>
+      <div class="auth-actions"><button class="btn secondary" id="logoutBtn" type="button">లాగ్ అవుట్</button></div>
       <h3>మీ చిరునామా నమోదు చేయండి</h3>
       <p class="hint">GPS లేదా వివరాలు టైప్ చేసి చిరునామాను సేవ్ చేయండి. GPS తప్పైతే మీరు సరిచేయవచ్చు.</p>
       <div class="address-grid">
@@ -166,6 +167,31 @@ $('loginOpen').addEventListener('click', () => { backdrop.style.display='flex'; 
 $('loginClose').addEventListener('click', () => { backdrop.style.display='none'; });
 backdrop.addEventListener('click', (e) => { if(e.target===backdrop) backdrop.style.display='none'; });
 let currentPhone = '';
+async function showAuthenticatedUI(user){
+  $('authMessage').textContent='లాగిన్ విజయవంతం. స్వాగతం '+(user?.user_metadata?.full_name||'')+'!';
+  $('authTitle').textContent='మీ వివరాలు';
+  $('otpArea').hidden=true;$('sendOtp').hidden=true;
+  $('authName').hidden=true;$('authPhone').hidden=true;
+  $('profileArea').hidden=false;$('bookingArea').hidden=false;
+  $('loginOpen').textContent='నా ఖాతా';
+  await loadSavedAddresses();await loadServices();await loadBookings();await initProviderAvailability();
+}
+function resetAuthenticatedUI(){
+  $('authTitle').textContent='HOMECARE 360 లాగిన్';
+  $('authMessage').textContent='మీ మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి.';
+  $('otpArea').hidden=true;$('sendOtp').hidden=false;
+  $('authName').hidden=false;$('authPhone').hidden=false;
+  $('authName').value='';$('authPhone').value='';$('authOtp').value='';
+  $('profileArea').hidden=true;$('bookingArea').hidden=true;
+  $('loginOpen').textContent='లాగిన్ / రిజిస్టర్';
+}
+$('logoutBtn').addEventListener('click',async()=>{
+  $('logoutBtn').disabled=true;
+  const {error}=await supabase.auth.signOut();
+  $('logoutBtn').disabled=false;
+  if(error){$('authMessage').textContent='లాగ్ అవుట్ కాలేదు. మళ్లీ ప్రయత్నించండి.';return;}
+  resetAuthenticatedUI();
+});
 
 $('sendOtp').addEventListener('click', async () => {
   const name = $('authName').value.trim();
@@ -186,17 +212,7 @@ $('verifyOtp').addEventListener('click', async () => {
   const {data,error} = await supabase.auth.verifyOtp({phone:currentPhone,token,type:'sms'});
   $('verifyOtp').disabled=false;
   if(error){ $('authMessage').textContent='OTP సరైంది కాదు లేదా గడువు ముగిసింది. మళ్లీ ప్రయత్నించండి.'; console.error(error); return; }
-  $('authMessage').textContent='లాగిన్ విజయవంతం. స్వాగతం '+(data.user?.user_metadata?.full_name || '')+'!';
-  $('authTitle').textContent='మీ వివరాలు';
-  $('otpArea').hidden=true;
-  $('sendOtp').hidden=true;
-  $('authName').hidden=true; $('authPhone').hidden=true;
-  $('profileArea').hidden=false;
-  $('bookingArea').hidden=false;
-  await loadSavedAddresses();
-  await loadServices();
-  await loadBookings();
-  await initProviderAvailability();
+  await showAuthenticatedUI(data.user);
 });
 let savedLatitude = null, savedLongitude = null;
 async function loadSavedAddresses(){
@@ -363,5 +379,7 @@ $('createBooking').addEventListener('click',async()=>{
   await loadBookings();await loadBookableSlots();
 });
 
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user) await showAuthenticatedUI(session.user);
 </script>
 </body></html>
