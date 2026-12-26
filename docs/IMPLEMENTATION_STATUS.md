@@ -13,6 +13,10 @@ Updated: 2026-12-26
 - Website restores an existing Supabase sign-in session after page reload and includes a logout control; browser-level session behavior still needs end-to-end testing.
 - Provider onboarding UI and private certificate storage foundation (10 MB; PDF/JPEG/PNG/WebP).
 - Provider verification fields and credential review fields protected against user self-approval.
+- Added trusted admin authorization using a non-exposed private-schema helper and server/operator-only role assignment.
+- Added admin-only RLS paths for provider profile verification, credential review, booking operations, and private certificate review access.
+- Removed authenticated client write privileges on user_roles; clients can only read their own role rows.
+- Added admin security setup instructions; no admin account has been assigned yet.
 - Provider availability calendar UI: providers can add date/time windows, set capacity (1–20), view their slots and pause/reactivate them.
 - Atomic slot-reservation database function request_booking_for_slot: checks authenticated patient, address ownership, active service, verified provider, active future slot and capacity; advisory transaction lock serializes bookings for the same slot.
 - Patient booking UI now loads available slots from a restricted provider/slot view and submits the selected slot through request_booking_for_slot.
@@ -32,7 +36,7 @@ Updated: 2026-12-26
 ## Not yet complete
 - Real SMS OTP delivery is not active. A supported SMS provider and India-specific compliance may involve charges; paid SMS remains disabled.
 - Website OTP, address save/list, provider registration, private certificate upload and provider calendar have not been end-to-end tested with real authenticated test accounts.
-- Admin verification/review screens and secure admin role assignment are not complete.
+- Admin verification/review screens are not complete. The secure database authorization foundation is in place, but the first admin account still needs to be assigned manually by a trusted operator in Supabase SQL Editor.
 - Android native project files and APK are not generated; Flutter source has not yet been compiled.
 - Website has not been deployed.
 - Payments, live tracking, push/SMS/WhatsApp notifications and operational provider assignment are not complete.
