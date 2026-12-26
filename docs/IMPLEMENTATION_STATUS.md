@@ -13,21 +13,24 @@ Updated: 2026-12-26
 - Added a phone-number +91 OTP registration/login interface to the website.
 - Added a Flutter phone OTP screen and Supabase Auth integration source.
 - Added patient address capture to the website after sign-in: manual address fields, optional GPS coordinates, PIN validation and saved-address listing.
-- Reviewed the website address form against the existing patient-address ownership policies.
+- Added a patient service-booking request interface: active services load from the database, the patient chooses a saved address/date/time, and the request is inserted with a generated booking reference.
+- Added a patient booking-history view with service name, reference number, requested date/time and current status.
+- Reviewed booking insertion and patient address ownership RLS policies; verified all six seeded service categories are active.
 
 ## Important limitations
 - Actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
 - Website OTP, address save/list and Flutter authentication have not been end-to-end tested with a real authenticated user.
 - Flutter source has not yet been compiled; Android native project files and APK are not generated.
 - The website is not yet deployed.
-- Patient booking, provider verification/admin approval, secure document storage, payments, live tracking, notifications and admin dashboard are not complete.
+- Booking request code is present but has NOT been end-to-end tested with an authenticated patient; no provider availability confirmation or assignment workflow exists yet.
+- Provider verification/admin approval, secure document storage, payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
 
 ## Next steps
 1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
 2. Test sign-in and address save/list using a controlled test account.
 3. Build provider registration, credential upload and human admin review.
-4. Build booking and admin workflows with strict role-based access.
+4. Test booking requests with a controlled authenticated account, then build provider assignment and admin workflows with strict role-based access.
 5. Add Android native project files, compile, test and package the app.
 6. Deploy the website and perform end-to-end privacy/security tests.
 
