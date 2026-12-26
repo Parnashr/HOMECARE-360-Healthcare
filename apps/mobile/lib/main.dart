@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'phone_otp_screen.dart';
 
-void main() {
-  runApp(const HomeCare360App());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  if (url.isNotEmpty && key.isNotEmpty) {
+    await Supabase.initialize(url: url, anonKey: key);
+  }
+  runApp(HomeCare360App(backendReady: url.isNotEmpty && key.isNotEmpty));
 }
 
 class HomeCare360App extends StatelessWidget {
-  const HomeCare360App({super.key});
+  const HomeCare360App({super.key, required this.backendReady});
+  final bool backendReady;
 
   static const navy = Color(0xFF102D4C);
   static const teal = Color(0xFF167C83);
@@ -40,7 +49,14 @@ class HomeCare360App extends StatelessWidget {
           ),
         ),
       ),
-      home: const PatientHomeScreen(),
+      home: !backendReady
+          ? const Scaffold(body: Center(child: Text('Backend setup required. Configure Supabase dart-defines.')))
+          : StreamBuilder<AuthState>(
+              stream: Supabase.instance.client.auth.onAuthStateChange,
+              builder: (context, snapshot) => Supabase.instance.client.auth.currentSession == null
+                  ? const PhoneOtpScreen()
+                  : const PatientHomeScreen(),
+            ),
     );
   }
 }
