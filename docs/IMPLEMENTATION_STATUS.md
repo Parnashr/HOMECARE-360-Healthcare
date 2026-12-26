@@ -16,6 +16,10 @@ Updated: 2026-12-26
 - Added a patient service-booking request interface: active services load from the database, the patient chooses a saved address/date/time, and the request is inserted with a generated booking reference.
 - Added a patient booking-history view with service name, reference number, requested date/time and current status.
 - Reviewed booking insertion and patient address ownership RLS policies; verified all six seeded service categories are active.
+- Added a private Supabase Storage bucket for provider certificates (10 MB limit; PDF/JPEG/PNG/WebP only) with authenticated owner-folder upload/read policies.
+- Added website provider onboarding fields for professional type, name, experience, service area, qualification details and certificate upload.
+- Added provider profile and credential metadata submission; new submissions remain `under_review` and are not treated as verified.
+- Added database triggers that prevent authenticated users from changing provider verification status, provider IDs or credential review decisions.
 
 ## Important limitations
 - Actual SMS delivery is NOT active. Supabase requires a supported SMS provider; provider fees and India-specific SMS compliance may apply.
@@ -23,13 +27,15 @@ Updated: 2026-12-26
 - Flutter source has not yet been compiled; Android native project files and APK are not generated.
 - The website is not yet deployed.
 - Booking request code is present but has NOT been end-to-end tested with an authenticated patient; no provider availability confirmation or assignment workflow exists yet.
-- Provider verification/admin approval, secure document storage, payments, live tracking, notifications and admin dashboard are not complete.
+- Provider registration and private certificate upload code is present but has NOT been end-to-end tested with a real authenticated provider. Human/admin review screens and approval workflow are not complete.
+- Certificate upload is stored privately and protected by owner-folder policies; cross-account access has not yet been penetration-tested.
+- Payments, live tracking, notifications and admin dashboard are not complete.
 - No real patient or provider data has been added.
 
 ## Next steps
 1. Keep paid SMS delivery disabled; use only safe test authentication for development until a genuinely free and compliant option is verified.
 2. Test sign-in and address save/list using a controlled test account.
-3. Build provider registration, credential upload and human admin review.
+3. Test provider registration and private certificate upload using a controlled test account; then build the human admin review workflow with trusted reviewer authorization.
 4. Test booking requests with a controlled authenticated account, then build provider assignment and admin workflows with strict role-based access.
 5. Add Android native project files, compile, test and package the app.
 6. Deploy the website and perform end-to-end privacy/security tests.
