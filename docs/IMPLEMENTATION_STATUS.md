@@ -17,6 +17,7 @@ Updated: 2026-12-26
 - Added admin-only RLS paths for provider profile verification, credential review, booking operations, and private certificate review access.
 - Removed authenticated client write privileges on user_roles; clients can only read their own role rows.
 - Added admin security setup instructions; no admin account has been assigned yet.
+- Added a separate Telugu-first role-protected admin console foundation at apps/admin/index.html: OTP login, admin role gate, pending provider review, private certificate signed links, credential/provider review actions, and booking status operations. It uses the publishable key only and relies on database RLS for authorization.
 - Provider availability calendar UI: providers can add date/time windows, set capacity (1–20), view their slots and pause/reactivate them.
 - Atomic slot-reservation database function request_booking_for_slot: checks authenticated patient, address ownership, active service, verified provider, active future slot and capacity; advisory transaction lock serializes bookings for the same slot.
 - Patient booking UI now loads available slots from a restricted provider/slot view and submits the selected slot through request_booking_for_slot.
@@ -36,7 +37,7 @@ Updated: 2026-12-26
 ## Not yet complete
 - Real SMS OTP delivery is not active. A supported SMS provider and India-specific compliance may involve charges; paid SMS remains disabled.
 - Website OTP, address save/list, provider registration, private certificate upload and provider calendar have not been end-to-end tested with real authenticated test accounts.
-- Admin verification/review screens are not complete. The secure database authorization foundation is in place, but the first admin account still needs to be assigned manually by a trusted operator in Supabase SQL Editor.
+- Admin console UI foundation is committed but not browser end-to-end tested. The first admin account still needs to be assigned manually by a trusted operator in Supabase SQL Editor; SMS OTP provider setup is also pending.
 - Android native project files and APK are not generated; Flutter source has not yet been compiled.
 - Website has not been deployed.
 - Payments, live tracking, push/SMS/WhatsApp notifications and operational provider assignment are not complete.
@@ -45,7 +46,7 @@ Updated: 2026-12-26
 ## Next steps
 1. Validate the updated website in a real browser and test patient/provider flows with controlled accounts.
 2. Add controlled verified-provider test data, publish availability and exercise capacity/concurrency checks.
-3. Build trusted admin verification and provider assignment with strict role-based access.
+3. Assign a trusted first admin, then browser-test the admin console and provider review actions using controlled test accounts.
 4. Complete Android native project, compile, test and package.
 5. Deploy the website and perform end-to-end privacy/security tests.
 
