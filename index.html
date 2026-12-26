@@ -93,7 +93,7 @@ backdrop.addEventListener('click', (e) => { if(e.target===backdrop) backdrop.sty
 let currentPhone = '';
 $('sendOtp').addEventListener('click', async () => {
   const name = $('authName').value.trim();
-  const digits = $('authPhone').value.replace(/\\D/g,'');
+  const digits = $('authPhone').value.replace(/\D/g,'');
   if(digits.length!==10){ $('authMessage').textContent='దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.'; return; }
   if(!name){ $('authMessage').textContent='దయచేసి మీ పేరు నమోదు చేయండి.'; return; }
   currentPhone = '+91'+digits;
@@ -105,7 +105,7 @@ $('sendOtp').addEventListener('click', async () => {
 });
 $('verifyOtp').addEventListener('click', async () => {
   const token = $('authOtp').value.trim();
-  if(!/^\\d{6}$/.test(token)){ $('authMessage').textContent='6 అంకెల OTP నమోదు చేయండి.'; return; }
+  if(!/^\d{6}$/.test(token)){ $('authMessage').textContent='6 అంకెల OTP నమోదు చేయండి.'; return; }
   $('verifyOtp').disabled=true; $('authMessage').textContent='ధృవీకరిస్తున్నాము...';
   const {data,error} = await supabase.auth.verifyOtp({phone:currentPhone,token,type:'sms'});
   $('verifyOtp').disabled=false;
