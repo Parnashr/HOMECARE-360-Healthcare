@@ -1,6 +1,6 @@
 # Implementation Status
 
-Updated: 2026-12-26
+Updated: 2026-12-29
 
 ## Completed foundations
 - Responsive Telugu-first public website foundation with HOMECARE 360 brand palette and service overview.
@@ -31,7 +31,7 @@ Updated: 2026-12-26
 ## Verification status
 - Confirmed database view exists and only authenticated has SELECT on it.
 - Confirmed the Supabase issue checker returned no warning/critical findings after policy cleanup.
-- No verified providers, active availability slots or slot bookings are currently present in the project. Therefore the patient slot UI will correctly show no available slots until verified providers add future availability.
+- Live database count check on 2026-12-29: 0 verified providers, 0 future active availability slots, 0 bookings, 0 assigned admin roles, and 6 active service categories. Therefore the patient slot UI should show no availability until verified providers add future slots.
 - The booking function has not yet been exercised with authenticated test accounts or concurrent booking tests.
 - Website JavaScript and real browser flows have not yet been end-to-end tested.
 
@@ -39,13 +39,14 @@ Updated: 2026-12-26
 - Real SMS OTP delivery is not active. A supported SMS provider and India-specific compliance may involve charges; paid SMS remains disabled.
 - Website OTP, address save/list, provider registration, private certificate upload and provider calendar have not been end-to-end tested with real authenticated test accounts.
 - Admin console UI foundation and booking audit trail are committed; neither has been browser end-to-end tested. The first admin account still needs to be assigned manually by a trusted operator in Supabase SQL Editor; SMS OTP provider setup is also pending.
-- Android native project files and APK are not generated; Flutter source has not yet been compiled.
+- Flutter Android CI workflow added at `.github/workflows/android-debug-build.yml`. It generates Android platform scaffolding on the runner, runs `flutter analyze`, builds a debug APK, and uploads a 14-day artifact. First workflow run is queued/pending; no successful APK artifact is confirmed yet. The native Android folder is not committed to the repository.
 - Website has not been deployed.
 - Payments, live tracking, push/SMS/WhatsApp notifications and operational provider assignment are not complete.
 - No real patient or provider data has been added.
 
 ## Next steps
 1. Validate the updated website in a real browser and test patient/provider flows with controlled accounts.
+2. Wait for the first Android CI run; fix any analyzer/build errors and verify the APK artifact before calling the Android build successful.
 2. Add controlled verified-provider test data, publish availability and exercise capacity/concurrency checks.
 3. Assign a trusted first admin, then browser-test the admin console and provider review actions using controlled test accounts.
 4. Complete Android native project, compile, test and package.
