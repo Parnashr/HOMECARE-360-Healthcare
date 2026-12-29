@@ -25,6 +25,6 @@ flutter run --dart-define=SUPABASE_URL=https://iivuhjedakhyeuxhqiig.supabase.co 
 - Enable Phone provider in Supabase Auth.
 - Configure an SMS provider and its credentials in Supabase Auth. Real OTP delivery will not work until this is done; SMS charges may apply.
 - Test on a real device with a test phone number before production.
-- Android native project files and a debug/release APK have not yet been generated or build-tested.
+- Android platform scaffolding is generated in the GitHub Actions runner for each build; it is not yet committed as a persistent native project. The new Android workflow runs `flutter analyze`, builds a debug APK, and uploads it as a 14-day artifact. The first workflow run must pass before a build can be called successful.
 
 Do not add service-role keys, provider credentials, real patient information, or medical records to this public repository.
