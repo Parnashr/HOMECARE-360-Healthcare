@@ -69,7 +69,7 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
         child: Card(child: Padding(
           padding: const EdgeInsets.all(22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Icon(Icons.home_health_outlined, size: 54, color: Color(0xFF167C83)),
+            const Icon(Icons.home_outlined, size: 54, color: Color(0xFF167C83)),
             const SizedBox(height: 12),
             const Text('స్వాగతం', textAlign: TextAlign.center,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF102D4C))),
