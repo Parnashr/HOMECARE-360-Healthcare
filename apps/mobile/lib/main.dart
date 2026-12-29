@@ -7,7 +7,7 @@ Future<void> main() async {
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   if (url.isNotEmpty && key.isNotEmpty) {
-    await Supabase.initialize(url: url, anonKey: key);
+    await Supabase.initialize(url: url, publishableKey: key);
   }
   runApp(HomeCare360App(backendReady: url.isNotEmpty && key.isNotEmpty));
 }
@@ -108,7 +108,7 @@ class PatientHomeScreen extends StatelessWidget {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.home_health_outlined, color: HomeCare360App.gold, size: 38),
+                  Icon(Icons.home_outlined, color: HomeCare360App.gold, size: 38),
                   SizedBox(height: 14),
                   Text(
                     'మీ ఆరోగ్యం మా ప్రాధాన్యత',
