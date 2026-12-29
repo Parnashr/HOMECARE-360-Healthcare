@@ -13,7 +13,7 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
   bool otpSent = false;
   bool busy = false;
   String message = '';
-  String get fullPhone => '+91\${phoneInput.text.trim()}';
+  String get fullPhone => '+91${phoneInput.text.trim()}';
 
   Future<void> sendOtp() async {
     if (name.text.trim().isEmpty || !RegExp(r'^\d{10}$').hasMatch(phoneInput.text.trim())) {
@@ -27,7 +27,7 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
       );
       setState(() { otpSent = true; message = 'SMSలో వచ్చిన OTP నమోదు చేయండి.'; });
     } on AuthException catch (e) {
-      setState(() => message = 'OTP పంపలేకపోయాము: \${e.message}');
+      setState(() => message = 'OTP పంపలేకపోయాము: ${e.message}');
     } catch (_) {
       setState(() => message = 'ప్రస్తుతం OTP పంపలేకపోయాము. మళ్లీ ప్రయత్నించండి.');
     } finally {
@@ -46,7 +46,7 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
         phone: fullPhone, token: otp.text.trim(), type: OtpType.sms,
       );
     } on AuthException catch (e) {
-      setState(() => message = 'OTP ధృవీకరణ కాలేదు: \${e.message}');
+      setState(() => message = 'OTP ధృవీకరణ కాలేదు: ${e.message}');
     } catch (_) {
       setState(() => message = 'ధృవీకరణలో సమస్య వచ్చింది. మళ్లీ ప్రయత్నించండి.');
     } finally {
